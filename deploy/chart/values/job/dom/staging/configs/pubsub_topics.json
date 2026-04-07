@@ -1,0 +1,16 @@
+{
+  "topic_details": [
+    {
+      "project": "dummy-project-stag-1234",
+      "topic": "projects/dummy-project-stag-1234/topics/dummy-callback-processor-jobs",
+      "subscription": "dummy-callback-processor-jobs-<feature_name>-subscription",
+      "subscription_project": "dummy-project-stag-1234"
+    },
+    {
+      "project": "dummy-project-stag-1234",
+      "topic": "projects/dummy-project-stag-1234/topics/dummy-application-cleanup-jobs",
+      "subscription": "dummy-application-cleanup-jobs-<feature_name>-subscription",
+      "subscription_project": "dummy-project-stag-1234"
+    }
+  ]
+}

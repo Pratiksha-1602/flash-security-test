@@ -1,0 +1,11 @@
+# This workflow will trigger on issue comments to merge hotfix PR
+name: Hotfix PR Merge
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  hotfix-pr-merge:
+    uses: "dummy-org/ci-workflows/.github/workflows/hotfix_pr_merge_workflow.yml@hotfix_pr_merge"
+    secrets: inherit

@@ -1,0 +1,16 @@
+service:
+  name: job
+
+docker:
+  context: "."
+  path: "servers/job/deploy/server/Dockerfile"
+
+gcp:
+  app_yaml_file_path:
+    default: deploy/chart/values/job/dom/staging/dynamic_staging.yaml
+    local: deploy/chart/values/job/dom/staging/local_development.yaml
+
+argocd:
+  app_yaml_file_path:
+    default: "values/job/dom/staging/dynamic_staging.yaml"
+    local: "values/job/dom/staging/local_development.yaml"

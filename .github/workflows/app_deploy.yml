@@ -1,0 +1,26 @@
+name: App Deployment Pipeline
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+  id-token: write
+  pull-requests: read
+  actions: read
+
+jobs:
+  build_dom_server:
+    uses: dummy-org/ci-workflows/.github/workflows/ktor_workflow.yml@conditional-cache-handler
+    with:
+      config_properties: ".github/environment/dom/stag/config_common.yml"
+      env: "stag"
+      infra: "dom"
+  build_int_server:
+    uses: dummy-org/ci-workflows/.github/workflows/ktor_workflow.yml@conditional-cache-handler
+    with:
+      config_properties: ".github/environment/int/stag/config_common.yml"
+      env: "stag"
+      infra: "int"

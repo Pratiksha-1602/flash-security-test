@@ -1,0 +1,178 @@
+name: SonarQube Reporting
+permissions:
+  contents: write
+  id-token: write
+  pull-requests: read
+  actions: read
+  statuses: write
+
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - master
+jobs:
+  build_and_test:
+    name: Build and Test
+    runs-on: k8s-xl
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_DE_TOKEN }}
+      SONAR_HOST_URL: ${{ vars.SONAR_DE_HOST_URL }}
+      INFRA_STACK: india
+    steps:
+      # check if the label of the PR is "hotfix" and override the workflow
+      - name: Check for hotfix label
+        if: github.event_name == 'pull_request'
+        id: check-label
+        uses: dummy-org/github-actions/hotfix-override-action@v1
+        with:
+          app-id: ${{ vars.SONAR_DE_APP_ID }}
+          private-key: ${{ secrets.SONAR_DE_APP_PRIVATE_KEY }}
+
+      - name: Generate GitHub Token
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        uses: tibdex/github-app-token@v2
+        id: generate-token
+        with:
+          app_id: ${{ vars.SONAR_DE_APP_ID }}
+          private_key: ${{ secrets.SONAR_DE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v4
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        with:
+          fetch-depth: 0
+
+      - name: Authenticate to Google Cloud
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        uses: "google-github-actions/auth@v2"
+        with:
+          project_id: "dummy-project-stag-0000"
+          service_account: "dummy-ci@dummy-project-stag-0000.iam.gserviceaccount.com"
+          workload_identity_provider: "projects/000000000000/locations/global/workloadIdentityPools/dummy-wip-pool/providers/dummy-wip-pvd"
+
+      - name: "Set up Cloud SDK"
+        uses: "google-github-actions/setup-gcloud@v2"
+        with:
+          skip_install: true
+
+      - name: Configure AWS Credentials
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        uses: dummy-org/aws-configure-named-profile-github-action@v1.0.0
+        id: creds
+        with:
+          region: us-east-1
+          role-to-assume: arn:aws:iam::123456789012:role/dummy-github-actions-role
+          profile: default
+
+      - name: Login to Amazon ECR
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          mask-password: 'true'
+      - name: Pull and Tag Docker Images
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        run: |
+          # Pull and tag specific Docker images
+          docker pull 123456789012.dkr.ecr.us-east-1.amazonaws.com/dummy/postgres:9.6
+          docker tag 123456789012.dkr.ecr.us-east-1.amazonaws.com/dummy/postgres:9.6 postgres:9.6
+
+
+      - name: Set up JDK 11
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: "11"
+          distribution: "temurin"
+
+      - name: Cache Gradle packages
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        uses: aravind54/cache@gcs-support
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper/dists
+            ~/.gradle/configuration-cache
+          key: gradle-cache-${{ github.head_ref}}
+          restore-keys: |
+            gradle-cache-master
+            gradle-cache-main
+            gradle-cache-
+        env:
+          BUCKET_NAME: dummy-prod-gcs-gha-cache
+          CLOUD_PROVIDER: gcs
+
+      - name: Cache SonarQube packages
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        uses: aravind54/cache@gcs-support
+        with:
+          path: ~/.sonar/cache
+          key: sonar-cache-${{ github.head_ref}}
+          restore-keys: |
+            - sonar-cache-master
+            - sonar-cache-main
+            - sonar-cache-
+        env:
+          BUCKET_NAME: dummy-prod-gcs-gha-cache
+          CLOUD_PROVIDER: gcs
+
+      - name: Build the Project with test
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        run: |
+          ./gradlew buildChangedModules
+
+      - name: Generate SonarInclusions
+        id: sonar-inclusions
+        if: steps.check-label.outputs.is-hotfix-override != 'true'
+        run: |
+          ./gradlew generateSonarInclusions
+
+      - name: Check if Sonar inclusions are empty
+        if: steps.check-label.outputs.is-hotfix-override != 'true' && github.ref != 'refs/heads/master'
+        uses: actions/github-script@v7
+        id: sonar-skip-check
+        with:
+          github-token: ${{ steps.generate-token.outputs.token }}
+          script: |
+            const sonarInclusions = "${{ steps.sonar-inclusions.outputs.sonar_inclusions }}";
+            const sha = context.payload.pull_request.head.sha;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            
+            if (!sonarInclusions) {
+              console.log("No Sonar inclusions found — marking Sonar check as success");
+            
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha,
+                state: "success",
+                context: "SonarQube Code Analysis",
+                description: "No files to analyze — Sonar check skipped",
+              });
+            
+              core.setOutput("skip-sonar", "true");
+            } else {
+              console.log("Sonar inclusions found — running Sonar normally");
+              core.setOutput("skip-sonar", "false");
+            }
+
+      - name: Run SonarQube analysis
+        if: steps.check-label.outputs.is-hotfix-override != 'true' && (github.ref == 'refs/heads/master' || steps.sonar-inclusions.outputs.sonar_inclusions != '')
+        env:
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_PROJECT_NAME: ${{ vars.SONAR_PROJECT_NAME }}
+          GRADLE_OPTS: "-XX:MaxMetaspaceSize=1024m" # Increase the Metaspace size
+        run: |
+          ./gradlew sonar \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+            -Dsonar.inclusions=${{ steps.sonar-inclusions.outputs.sonar_inclusions }} \
+            -Dsonar.projectName=${SONAR_PROJECT_NAME} \
+            --no-daemon \
+            --info

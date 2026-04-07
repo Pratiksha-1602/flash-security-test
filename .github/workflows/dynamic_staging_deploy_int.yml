@@ -1,0 +1,84 @@
+name: Dynamic Staging Deploy for International
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature_name:
+        description: "Feature name"
+        required: true
+        default: ""
+      server_type:
+        description: "Server type (Web, Job, Other)"
+        required: false
+        default: ""
+      shard_type:
+        description: "Shard type"
+        required: false
+        default: ""
+      namespace:
+        description: "Namespace"
+        required: false
+        default: ""
+      deployment_id:
+        description: "Deployment ID"
+        required: false
+        default: ""
+
+jobs:
+  build_ktor_int_server:
+    if: ${{ github.event.inputs.server_type == 'web'}}
+    uses: dummy-org/ci-workflows/.github/workflows/ktor_workflow.yml@conditional-cache-handler
+    with:
+      config_properties: ".github/environment/int/stag/config_common.yml"
+      env: "stag"
+      infra: "int"
+      feature_name: ${{ github.event.inputs.feature_name }}
+      service_type: ${{ github.event.inputs.server_type }}
+      shard_type: ${{ github.event.inputs.shard_type }}
+      flash_deployment: true
+
+  build_job_int_server:
+    if: ${{ github.event.inputs.server_type == 'job'}}
+    uses: dummy-org/ci-workflows/.github/workflows/ktor_workflow.yml@conditional-cache-handler
+    with:
+      config_properties: ".github/environment/int/stag/config_common.yml"
+      env: "stag"
+      infra: "int"
+      feature_name: ${{ github.event.inputs.feature_name }}
+      service_type: ${{ github.event.inputs.server_type }}
+      shard_type: ${{ github.event.inputs.shard_type }}
+      flash_deployment: true
+
+  create_argocd_app_creation_ktor:
+    needs: build_ktor_int_server
+    if: ${{ github.event.inputs.server_type == 'web'}}
+    uses: dummy-org/ci-workflows/.github/workflows/flash_creation_workflow.yml@conditional-cache-handler
+    with:
+      feature_name: ${{ github.event.inputs.feature_name }}
+      config_service_properties: ".github/environment/int/stag/config_ktor.yml"
+      config_common_properties: ".github/environment/int/stag/config_common.yml"
+      server_type: ${{ github.event.inputs.server_type }}
+      shard_type: ${{ github.event.inputs.shard_type }}
+      namespace: ${{ github.event.inputs.namespace }}
+      deployment_id: ${{ github.event.inputs.deployment_id }}
+      env: "stag"
+      infra: "int"
+    secrets:
+      ARGOCD_TOKEN: ${{ secrets.ARGOCD_TOKEN_INTERNATIONAL_STAGING }}
+
+  create_argocd_app_creation_job:
+    needs: build_job_int_server
+    if: ${{ github.event.inputs.server_type == 'job'}}
+    uses: dummy-org/ci-workflows/.github/workflows/flash_creation_workflow.yml@conditional-cache-handler
+    with:
+      feature_name: ${{ github.event.inputs.feature_name }}
+      config_service_properties: ".github/environment/int/stag/config_job.yml"
+      config_common_properties: ".github/environment/int/stag/config_common.yml"
+      server_type: ${{ github.event.inputs.server_type }}
+      shard_type: ${{ github.event.inputs.shard_type }}
+      namespace: ${{ github.event.inputs.namespace }}
+      deployment_id: ${{ github.event.inputs.deployment_id }}
+      env: "stag"
+      infra: "int"
+    secrets:
+      ARGOCD_TOKEN: ${{ secrets.ARGOCD_TOKEN_INTERNATIONAL_STAGING }}

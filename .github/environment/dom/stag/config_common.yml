@@ -1,0 +1,43 @@
+application:
+  name: flash
+
+runtime_version:
+  gradle: "8.5"
+  java: 11
+
+aws:
+  configure: true
+  region: us-east-1
+  role_to_assume: arn:aws:iam::123456789012:role/dummy-github-actions-role
+
+build:
+  path: "scripts/build.sh"
+
+gcp:
+  project_name: "dummy-stag"
+  project_id: "dummy-project-stag-1234"
+  region: "us-central1"
+  service_account: "dummy-sa@dummy-project.iam.gserviceaccount.com"
+  flash_service_account: "dummy-sa@dummy-project.iam.gserviceaccount.com"
+  workload_identity_provider: "projects/100000000001/locations/global/workloadIdentityPools/dummy-wip-pool/providers/dummy-wip-provider"
+  infra_stack: "dom"
+  artifacts:
+    helm: dummy-registry-helm
+    application: dummy-registry-app
+
+argocd:
+  helm:
+    path: "deploy/chart"
+    values: "deploy/chart/values"
+    chart_file: "deploy/chart/Chart.yaml"
+    app_version_file: "deploy/chart/values/common/dom/staging/values.yaml"
+
+service_config_files:
+  - name: web
+    path: ".github/environment/dom/stag/config_ktor.yml"
+  - name: job
+    path: ".github/environment/dom/stag/config_job.yml"
+  - name: local-web
+    path: ".github/environment/dom/stag/config_ktor.yml"
+  - name: local-job
+    path: ".github/environment/dom/stag/config_job.yml"

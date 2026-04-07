@@ -1,0 +1,24 @@
+name: Deploy Cleanup BE Function
+
+on:
+  push:
+    paths:
+      - 'cloudfunction/**'   # triggers only when something changes in cloudfunction folder
+    branches:
+      - master
+
+jobs:
+  deploy-dom-staging-cloud-function:
+    uses: dummy-org/ci-workflows/.github/workflows/cloudfunction-deploy-reusable.yml@v4.v4.1
+    with:
+      config_common_properties: '.github/environment/dom/stag/config_common.yml'
+      config_function_properties: '.github/environment/dom/stag/config_function.yml'
+      env: stag
+      infra: 'dom'
+  deploy-int-staging-cloud-function:
+    uses: dummy-org/ci-workflows/.github/workflows/cloudfunction-deploy-reusable.yml@v4.v4.1
+    with:
+      config_common_properties: '.github/environment/int/stag/config_common.yml'
+      config_function_properties: '.github/environment/int/stag/config_function.yml'
+      env: stag
+      infra: 'int'

@@ -1,0 +1,97 @@
+spec:
+  app:
+    metadata:
+      name: flash-<feature_branch>-job
+      repository: flash-<feature_branch>
+      env: staging
+      component: job-server
+    projectID: dummy-project-stag-1234
+    clusterProjectID: dummy-cluster-stag-0001
+    clusterLocation: asia-south1-a
+    clusterName: dummy-stag-gke-cluster
+    rollout:
+      enabled: false
+    serviceAccount:
+      gcpServiceAccount: flash-app
+      name: flash-job
+      annotations:
+        argocd.argoproj.io/sync-options: Delete=false
+        argocd.argoproj.io/sync-wave: '-5'
+      automount: true
+    configMap:
+      - name: flash-job-<feature_branch>-application-config
+        mountPath: /home/app/configuration/temp
+        filePaths:
+          - values/common/dom/staging/configs/*
+          - values/job/dom/staging/configs/*
+        annotations:
+          argocd.argoproj.io/sync-wave: '-2'
+    deployment:
+      replicas: 0
+      containers:
+        - name: flash-staging-job-<feature_branch>-server
+          image:
+            registry: dummy-stag-registry/dummy-registry-app/<feature_branch>-job
+          envFile: values/job/dom/staging/env.yaml
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: 1024m
+              memory: 1728Mi
+            requests:
+              cpu: 512m
+              memory: 1152Mi
+          probe:
+            default:
+              type:
+                exec:
+                  command:
+                    - /bin/true
+            startup:
+              type:
+                exec:
+                  command:
+                    - /bin/true
+              parameters:
+                initialDelaySeconds: 120
+                periodSeconds: 30
+          env:
+            - name: FLASH_FEATURE_NAME
+              value: <feature_branch>
+    jobs:
+      - name: create-subscription-<feature_branch>-job
+        containers:
+          name: google-cloud-sdk
+          image: google/cloud-sdk:latest
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              printenv
+              apt-get update && apt-get install -y jq
+              FEATURE_NAME="<feature_branch>"
+              echo "Feature branch: $FEATURE_NAME"
+              JSON_FILE="/config/pubsub_topics.json"
+              echo "Inside bash script"
+              jq -c '.topic_details[]' "$JSON_FILE" | while read -r item; do
+                PROJECT=$(echo "$item" | jq -r '.project')
+                TOPIC=$(echo "$item" | jq -r '.topic')
+                SUBSCRIPTION_TEMPLATE=$(echo "$item" | jq -r '.subscription')
+                SUBSCRIPTION=$(echo "$SUBSCRIPTION_TEMPLATE" | sed "s/<feature_name>/$FEATURE_NAME/")
+                echo "Checking if subscription '$SUBSCRIPTION' exists in project '$PROJECT'..."
+                gcloud config set project "$PROJECT"
+                echo "Creating subscription '$SUBSCRIPTION' for topic '$TOPIC' in project '$PROJECT'..."
+                gcloud pubsub subscriptions create "$SUBSCRIPTION" --topic="$TOPIC" --project="$PROJECT" --message-filter="attributes.porter-flash-flash-job=\"<feature_branch>\"" --expiration-period=7d
+                if [[ $? -eq 0 ]]; then
+                echo "Subscription '$SUBSCRIPTION' created successfully."
+                else
+                echo "Failed to create subscription '$SUBSCRIPTION'. It may already exist or an error occurred."
+                fi
+              done\
+        volumes:
+          - name: pubsub-list
+            mountPath: /config
+            configMap:
+              name: flash-job-<feature_branch>-application-config

@@ -1,0 +1,16 @@
+{
+  "topic_details": [
+    {
+      "project": "dummy-project-int-5678",
+      "topic": "projects/dummy-project-int-5678/topics/dummy-int-callback-processor-jobs",
+      "subscription": "dummy-int-callback-processor-jobs-<feature_name>-subscription",
+      "subscription_project": "dummy-project-int-5678"
+    },
+    {
+      "project": "dummy-project-int-5678",
+      "topic": "projects/dummy-project-int-5678/topics/dummy-int-application-cleanup-jobs",
+      "subscription": "dummy-int-application-cleanup-jobs-<feature_name>-subscription",
+      "subscription_project": "dummy-project-int-5678"
+    }
+  ]
+}

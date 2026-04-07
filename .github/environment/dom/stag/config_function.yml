@@ -1,0 +1,18 @@
+function_name: "dummy-stag-cleanup-stale-be-services"
+
+runtime_version:
+  runtime: "python312"
+
+gcp:
+  service_account: "dummy-sa@dummy-project.iam.gserviceaccount.com"
+
+build:
+  file_path: "deploy/gcp/deploy.sh"
+  source: "cloudfunction"
+  entry_point: "handler"
+
+
+cloud_function:
+  trigger: "trigger-http"
+  timeout: "300s"
+  memory: "512Mi"

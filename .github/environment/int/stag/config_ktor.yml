@@ -1,0 +1,17 @@
+service:
+  name: ktor
+
+docker:
+  context: "."
+  path: "servers/ktor/deploy/server/Dockerfile"
+  build_arg:
+    - "env=staging"
+    - "STACK=uae"
+
+gcp:
+  app_yaml_file_path:
+    default: deploy/chart/values/ktor/int/staging/dynamic_staging.yaml
+
+argocd:
+  app_yaml_file_path:
+    default: "values/ktor/int/staging/dynamic_staging.yaml"

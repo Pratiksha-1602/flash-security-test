@@ -1,0 +1,8 @@
+# CODEOWNERS for flash project
+
+# File patterns requiring codeowner approval
+*.kt @dummy-org/dummy-team
+*.kts @dummy-org/dummy-team
+
+# Directories requiring codeowner approval
+/.github/ @dummy-org/dummy-team

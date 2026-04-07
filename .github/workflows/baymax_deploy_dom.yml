@@ -1,0 +1,65 @@
+name: Baymax Deployment For Domestic
+
+permissions:
+  contents: write
+  id-token: write
+  pull-requests: read
+  actions: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature_name:
+        description: "Feature name"
+        required: true
+        default: ""
+
+      server_type:
+        description: "Server type (Web, Job, Other)"
+        required: false
+        default: ""
+
+      shard_type:
+        description: "Shard type"
+        required: false
+        default: ""
+
+      namespace:
+        description: "Namespace"
+        required: false
+        default: ""
+
+      deployment_id:
+        description: "Deployment ID"
+        required: false
+        default: ""
+
+jobs:
+  build_web_server:
+    if: ${{ github.event.inputs.server_type == 'local-web'}}
+    uses: dummy-org/ci-workflows/.github/workflows/local-flash-workflow.yml@v4
+    with:
+      config_properties: ".github/environment/dom/stag/config_common.yml"
+      env: "stag"
+      infra: "dom"
+      feature_name: ${{ github.event.inputs.feature_name }}
+      server_type: ${{ github.event.inputs.server_type }}
+      shard_type: ${{ github.event.inputs.shard_type }}
+      namespace: ${{ github.event.inputs.namespace }}
+      deployment_id: ${{ github.event.inputs.deployment_id }}
+    secrets:
+      ARGOCD_TOKEN: ${{ secrets.ARGOCD_TOKEN_DOMESTIC_STAGING }}
+  build_job_server:
+    if: ${{ github.event.inputs.server_type == 'local-job'}}
+    uses: dummy-org/ci-workflows/.github/workflows/local-flash-workflow.yml@v4
+    with:
+      config_properties: ".github/environment/dom/stag/config_common.yml"
+      env: "stag"
+      infra: "dom"
+      feature_name: ${{ github.event.inputs.feature_name }}
+      server_type: ${{ github.event.inputs.server_type }}
+      shard_type: ${{ github.event.inputs.shard_type }}
+      namespace: ${{ github.event.inputs.namespace }}
+      deployment_id: ${{ github.event.inputs.deployment_id }}
+    secrets:
+      ARGOCD_TOKEN: ${{ secrets.ARGOCD_TOKEN_DOMESTIC_STAGING }}

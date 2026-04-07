@@ -1,0 +1,52 @@
+spec:
+  app:
+    metadata:
+      name: flash-<feature_branch>-ktor
+      repository: flash-<feature_branch>
+      env: staging
+      component: api-server
+    projectID: dummy-project-stag-1234
+    clusterProjectID: dummy-cluster-stag-0001
+    clusterLocation: asia-south1-a
+    clusterName: dummy-stag-gke-cluster
+    rollout:
+      enabled: false
+    serviceAccount:
+      gcpServiceAccount: flash-app
+      name: flash-ktor
+      annotations:
+        argocd.argoproj.io/sync-options: Delete=false
+        argocd.argoproj.io/sync-wave: '-5'
+      automount: true
+    service:
+      ports:
+        - targetPort: 80
+    deployment:
+      replicas: 1
+      containers:
+        - name: flash-<feature_branch>-staging-ktor-server
+          image:
+            registry: dummy-stag-registry/dummy-base-image/nginx
+          envFile: values/ktor/dom/staging/env.yaml
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              cpu: 1024m
+              memory: 1728Mi
+            requests:
+              cpu: 512m
+              memory: 1152Mi
+          probe:
+            default:
+              type:
+                httpGet:
+                  port: 80
+                  path: /
+    httproutes:
+      private:
+        - hostnames:
+            - flash-ktor.staging.example.com
+          headers:
+            - key: Porter-Flash-Id
+              value: <feature_branch>

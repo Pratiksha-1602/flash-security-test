@@ -1,0 +1,769 @@
+repositories:
+  - name: alfred
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: alfred
+    namespace: spr
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: jobs
+      web: ktor
+
+  - name: pfb-dashboard-gateway
+    serverTypes: [ KtorServer ]
+    serviceName: pfbdg
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor-gw
+
+  - name: auth-system-v2
+    serverTypes: [ Web ]
+    serviceName: auth-system-v2
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: web
+
+  - name: spring-kotlin-bootstrap
+    serverTypes: [ Web, JobServer ]
+    serviceName: spring-bootstrap
+    namespace: dpq
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: web
+      job: job
+
+  - name: service-registry
+    serverTypes: [ Web, Server ]
+    serviceName: service-registry
+    namespace: cge
+    isAutomationEnabled: false
+    shards: [ ]
+    artifacts:
+      web: web
+      other: dashboard
+
+  - name: atlas
+    serverTypes: [ KtorServer ]
+    serviceName: atlas
+    namespace: pnl
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: azkaban
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: azkaban
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: quotation
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: quotation
+    namespace: anp
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: customerapp-gateway
+    serverTypes: [ KtorServer ]
+    serviceName: cag
+    isAutomationEnabled: true
+    shards:
+      - name: anp
+        namespace: anp
+        value: Anp
+      - name: cge
+        namespace: cge
+        value: Cge
+      - name: comms
+        namespace: snc
+        value: Comms
+      - name: mobile
+        namespace: spr
+        value: Mobile
+      - name: txn-exp
+        namespace: olc
+        value: TxnExp
+      - name: nin
+        namespace: nin
+        value: Nin
+      - name: two-wheelers
+        namespace: 2ws
+        value: TwoWheelers
+      - name: payments
+        namespace: payments
+        value: Payments
+      - name: locations
+        namespace: locations
+        value: Locations
+      - name: trucks
+        namespace: trucks
+        value: Trucks
+    artifacts:
+      web: ktor
+
+  - name: cms
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: cms
+    namespace: cge
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: SpotCRM
+    serverTypes: [ Web ]
+    serviceName: crm-web
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: crm-web
+
+  - name: crm-gateway
+    serverTypes: [ KtorExternalServer ]
+    serviceName: crmg
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor-external
+
+  - name: daakiya
+    serverTypes: [ KtorServer, KtorExternalServer, JobServer ]
+    serviceName: daakiya
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: jobs
+      web: ktor
+      other: ktor-external
+
+  - name: fare-system
+    serverTypes: [ KtorServer ]
+    serviceName: fare-system
+    namespace: anp
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: flash
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: flash
+    namespace: dpq
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: fe-flash
+    serverTypes: [ Web ]
+    serviceName: flash-web
+    namespace: dpq
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: flash-web
+
+  - name: frontend-partner-service
+    serverTypes: [ Web ]
+    serviceName: frontend-partner-service
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: fe-web
+
+  - name: allocation
+    serverTypes: [ Web, JobServer ]
+    serviceName: allocation
+    namespace: anp
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: web
+      job: job
+
+  - name: fury
+    serverTypes: [ KtorServer, JobServer, Server ]
+    serviceName: fury
+    namespace: anp
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+      other: allocation-supply-job
+
+  - name: Gringotts
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: gringotts
+    namespace: cge
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: hogsmeade
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: hogsmeade
+    namespace: cge
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: muneemji
+    serverTypes: [ KtorServer, KtorExternalServer, JobServer ]
+    serviceName: muneemji
+    namespace: pnl
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: jobs
+      web: ktor
+
+  - name: nexus
+    serverTypes: [ KtorExternalServer ]
+    serviceName: nexus
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor-external
+
+  - name: nuclei
+    serverTypes: [ KtorServer, KtorExternalServer ]
+    serviceName: nuclei
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+      other: ktor-external
+
+  - name: OrderManagementService
+    serverTypes: [ Server ]
+    serviceName: oms
+    isAutomationEnabled: true
+    shards:
+      - name: comms
+        namespace: snc
+        value: Comms
+      - name: customer-exp
+        namespace: snc
+        value: CustomerExp
+      - name: demand
+        namespace: cge
+        value: Demand
+      - name: partner-exp
+        namespace: pes
+        value: PartnerExp
+      - name: partner-exp-reserve
+        namespace: pes
+        value: PartnerExpReserve
+      - name: pnl
+        namespace: pnl
+        value: Pnl
+      - name: reports
+        namespace: trucks
+        value: Reports
+      - name: reserve
+        namespace: pes
+        value: Reserve
+      - name: ro
+        namespace: pes
+        value: Ro
+      - name: sre
+        namespace: anp
+        value: Sre
+      - name: txn-exp
+        namespace: olc
+        value: TxnExp
+      - name: txn-exp-qtn
+        namespace: anp
+        value: TxnExpQtn
+      - name: website
+        namespace: cge
+        value: Website
+      - name: dpf
+        namespace: dpf
+        value: DPF
+    artifacts:
+      other: oms
+
+  - name: order-system
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: order-system
+    namespace: olc
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: partnerapp-gateway
+    serverTypes: [ KtorServer ]
+    serviceName: pag
+    isAutomationEnabled: false
+    shards:
+      - name: comms
+        namespace: snc
+        value: Comms
+      - name: eco
+        namespace: pes
+        value: Eco
+      - name: mobile
+        namespace: spr
+        value: Mobile
+      - name: partner-exp
+        namespace: pes
+        value: PartnerExp
+      - name: txn-exp
+        namespace: olc
+        value: TxnExp
+      - name: support
+        namespace: snc
+        value: Support
+      - name: payments
+        namespace: payments
+        value: Payments
+      - name: locations
+        namespace: locations
+        value: Locations
+      - name: nin
+        namespace: nin
+        value: Nin
+      - name: anp
+        namespace: anp
+        value: Anp
+    artifacts:
+      web: ktor
+
+  - name: prism
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: prism
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: sqs
+      web: ktor
+
+  - name: promotions
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: promotions
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: redeye
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: redeye
+    namespace: pnl
+    isAutomationEnabled: false
+    shards:
+      - name: archival
+        namespace: pnl
+        value: Archival
+      - name: default
+        namespace: pnl
+        value: Default
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: rheo
+    serverTypes: [ KtorServer ]
+    serviceName: rheo
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: supply-management
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: supply-management
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: vendor_payout
+    serverTypes: [ Web, JobServer, Server ]
+    serviceName: vp
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: web
+      other: event
+
+  - name: fe-website-platform
+    serverTypes: [ Web ]
+    serviceName: website-platform
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: website-platform
+
+  - name: international-web
+    serverTypes: [ Web ]
+    serviceName: website
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+
+  - name: auth-system
+    serverTypes: [ KtorServer ]
+    serviceName: authsystem
+    namespace: 2ws
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: DemandLMS
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: demandlms
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: dobby
+    serverTypes: [ KtorServer ]
+    serviceName: dobby
+    namespace: nin
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: frontend-partner-engagement
+    serverTypes: [ Web ]
+    serviceName: frontend-partner-engagement
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: web
+
+  - name: fe-internal-dashboard
+    serverTypes: [ Web ]
+    serviceName: fury-web
+    namespace: anp
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: fury-web
+
+  - name: frontend-customer-service
+    serverTypes: [ Web ]
+    serviceName: hogsmeade-web
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: hogsmeade-web
+
+  - name: natya
+    serverTypes: [ KtorServer ]
+    serviceName: natya
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: order-history
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: orderhistory
+    namespace: cge
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: owner-platform
+    serverTypes: [ KtorServer ]
+    serviceName: owner-plt
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: panditji
+    serverTypes: [ KtorServer ]
+    serviceName: panditji
+    namespace: ds
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: partner-platform
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: partner-plat
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: pfe-api-gw
+    serverTypes: [ KtorServer ]
+    serviceName: pfeapigw
+    namespace: 2ws
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: plutus
+    serverTypes: [ KtorServer ]
+    serviceName: plutus
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: porterbizz
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: porterbizz
+    namespace: cge
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: frontend-pfe
+    serverTypes: [ Web ]
+    serviceName: porterbizz-web
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: web
+
+  - name: sf-gateway
+    serverTypes: [ KtorServer ]
+    serviceName: sfgw
+    namespace: nin
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: schedule-order
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: scheduler-order
+    namespace: trucks
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: website-gateway
+    serverTypes: [ KtorServer ]
+    serviceName: website-gateway
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: website-gateway-ktor
+
+  - name: fe-website-ssr
+    serverTypes: [ Web ]
+    serviceName: website
+    namespace: cge
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: website-web
+
+  - name: partner-activity
+    serverTypes: [ Web, JobServer ]
+    serviceName: partner-activity
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: sentinel
+    serverTypes: [ JobServer ]
+    serviceName: sentinel
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: eventhub
+
+  - name: fe-support-service
+    serverTypes: [ Web ]
+    serviceName: support-web
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: support-web
+
+  - name: support-web
+    serverTypes: [ Web ]
+    serviceName: fe-support-web
+    namespace: snc
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: fe-support-web
+
+  - name: 2w-cat-service
+    serverTypes: [ Web, JobServer ]
+    serviceName: 2w-cat
+    namespace: 2ws
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: eventsync
+      web: ktor
+
+  - name: partload
+    serverTypes: [ Web, JobServer ]
+    serviceName: partload
+    namespace: pl
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: packer-and-movers
+    serverTypes: [ Web, JobServer ]
+    serviceName: pnm
+    namespace: nin
+    isAutomationEnabled: true
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: optimus
+    serverTypes: [ Web, JobServer ]
+    serviceName: optimus
+    namespace: trucks
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: lagaan
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: lagaan
+    namespace: dpf
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: hawkeye
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: hawkeye
+    namespace: dpf
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+      web: ktor
+
+  - name: supply-entities
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: supply-entities
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: supply-documents
+    serverTypes: [ KtorServer, JobServer ]
+    serviceName: supply-docs
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: revenue-assurance-system
+    serverTypes: [ JobServer ]
+    serviceName: ras
+    namespace: dpf
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: job
+
+  - name: consent-platform
+    serverTypes: [ KtorServer ]
+    serviceName: consent-platform
+    namespace: pes
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: web
+
+  - name: pnm-vendor-app-gateway
+    serverTypes: [ KtorServer ]
+    serviceName: vag
+    namespace: nin
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      web: ktor
+
+  - name: invoicing-platform
+    serverTypes: [ JobServer ]
+    serviceName: invoicing-platform
+    namespace: dpf
+    isAutomationEnabled: false
+    shards: []
+    artifacts:
+      job: invoicing-platform-job

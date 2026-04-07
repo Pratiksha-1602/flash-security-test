@@ -1,0 +1,152 @@
+spec:
+  app:
+    metadata:
+      name: flash-ktor
+      repository: flash
+      env: staging
+      component: api-server
+    projectID: dummy-project-stag-1234
+    clusterProjectID: dummy-cluster-stag-0001
+    clusterLocation: asia-south1-a
+    clusterName: dummy-stag-gke-cluster
+    rollout:
+      enabled: true
+      error-rate:
+        threshold: 0.1
+      latency:
+        threshold: 5000
+    serviceAccount:
+      gcpServiceAccount: flash-app
+      name: flash-ktor
+      annotations:
+        argocd.argoproj.io/sync-wave: "-5"
+      automount: true
+    configMap:
+    - name: flash-ktor-application-config
+      mountPath: /home/app/configuration/temp/configs
+      filePaths:
+      - values/common/dom/staging/configs/*
+      - values/ktor/dom/staging/configs/*
+    - name: flash-ktor-application-job-config
+      mountPath: /flyway/sql
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"
+      filePaths:
+        - values/common/dom/staging/migrations/*
+    jobs:
+    - name: flash-ktor-migrations
+      containers:
+        name: flyway-migrations
+        image: flyway/flyway
+        resources:
+          limits:
+            cpu: 3840m
+            memory: 1152Mi
+          requests:
+            cpu: 384m
+            memory: 768Mi
+        args: [ "migrate" ]
+      volumes:
+      - name: flyway-sql-migrations
+        mountPath: /flyway/sql
+        configMap:
+          name: flash-ktor-application-job-config
+      - name: flash-ktor-secrets-volume
+        mountPath: /flyway/conf
+        secret:
+          secretName: flash-staging-ktor-secrets-properties
+    externalSecrets:
+    - name: flash-argocd-secrets
+      mountPath: /home/app/configuration/temp/secrets
+      data:
+      - secretKey: ARGOCD_TOKEN
+        remoteRefKey: argocd-secrets
+    - name: flash-staging-ktor-secrets-properties
+      mountPath: /home/app/configuration/temp/secret
+      data:
+      - secretKey: psql_secrets.properties
+        remoteRefKey: dummy-master-secrets-stag-psql-web
+      - secretKey: application_secrets.properties
+        remoteRefKey: application-secrets-properties
+      - secretKey: flyway.conf
+        remoteRefKey: flyway-config
+    service:
+      ports:
+        - targetPort: 8080
+    crons:
+      - name: cleanup-application
+        container:
+          name: cleanup-application
+          image:
+            registry: dummy-stag-registry/dummy-registry-app/ktor
+          envFrom:
+            configMap:
+              - flash-staging-ktor-server
+            secrets:
+              - flash-argocd-secrets
+          resources:
+            limits:
+              cpu: 512m
+              memory: 2048Mi
+            requests:
+              cpu: 256m
+              memory: 1024Mi
+          command: ["bash", "cron_run.sh"]
+        volumes:
+          - name: cron-config-volume
+            mountPath: /home/app/configuration/temp/configs
+            configMap:
+              name: flash-ktor-application-config
+          - name: crons-secrets-volums
+            mountPath: /home/app/configuration/temp/secret
+            secret:
+              secretName: flash-staging-ktor-secrets-properties
+        schedule: "*/15 * * * *"
+    deployment:
+      replicas: 1
+      containers:
+      - name: flash-staging-ktor-server
+        image:
+          registry: dummy-stag-registry/dummy-registry-app/ktor
+        envFile: values/ktor/dom/staging/env.yaml
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            cpu: 1024m
+            memory: 1728Mi
+          requests:
+            cpu: 512m
+            memory: 1152Mi
+        probe:
+          default:
+            type:
+              httpGet:
+                port: 8080
+                path: /
+    horizontalPodAutoScaler:
+      minReplicas: 2
+      maxReplicas: 5
+      metadata:
+        labels: { }
+      metrics:
+        - type: resource
+          name: cpu
+          value: 70.0
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds:
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 60
+        scaleDown:
+          stabilizationWindowSeconds:
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 300
+    httproutes:
+      private:
+        - hostnames:
+            - flash-ktor.staging.example.com

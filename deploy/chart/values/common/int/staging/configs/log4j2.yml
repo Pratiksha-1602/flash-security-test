@@ -1,0 +1,64 @@
+Configuration:
+  name: Default
+  shutdownHook: disable
+
+  Appenders:
+    Console:
+      - name: application
+        target: SYSTEM_OUT
+        EcsLayout:
+          serviceName: "flash"
+          stackTraceAsArray: false
+          includeOrigin: true
+          KeyValuePair:
+            - key: "log.stream"
+              value: "application"
+
+      - name: hikari
+        EcsLayout:
+          serviceName: "flash"
+          stackTraceAsArray: false
+          includeOrigin: true
+          KeyValuePair:
+            - key: "log.stream"
+              value: "hikari"
+
+      - name: exposed
+        EcsLayout:
+          serviceName: "flash"
+          stackTraceAsArray: false
+          includeOrigin: true
+          KeyValuePair:
+            - key: "log.stream"
+              value: "exposed"
+
+      - name: metrics
+        EcsLayout:
+          serviceName: "flash"
+          stackTraceAsArray: false
+          KeyValuePair:
+            - key: "log.stream"
+              value: "metrics"
+
+  Loggers:
+    Root:
+      level: info
+      AppenderRef:
+        - ref: application
+
+    logger:
+      - name: Exposed
+        level: warn
+        additivity: false
+
+      - name: com.zaxxer.hikari
+        level: debug
+        additivity: false
+        AppenderRef:
+          - ref: hikari
+
+      - name: io.micrometer.core.instrument.logging.LoggingMeterRegistry
+        level: info
+        additivity: false
+        AppenderRef:
+          - ref: metrics

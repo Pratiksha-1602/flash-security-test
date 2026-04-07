@@ -1,0 +1,10 @@
+name: Detekt Linter Check
+on:
+  pull_request:
+    types: [synchronize, opened, labeled]
+
+jobs:
+  detekt_linter:
+    uses: dummy-org/ci-workflows/.github/workflows/detekt_linter.yml@main
+    with:
+      config_properties: ".github/environment/dom/stag/config_common.yml"

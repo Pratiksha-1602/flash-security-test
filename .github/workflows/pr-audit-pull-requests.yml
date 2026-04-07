@@ -1,0 +1,19 @@
+name: Audit Pull Requests
+
+on:
+  schedule:
+    - cron: '30 14 * * *'
+
+
+jobs:
+  audit-pull-requests:
+    uses: dummy-org/ci-workflows/.github/workflows/audit-pull-requests.yml@v4
+    with:
+      repo-name: ${{ github.event.repository.name }}
+      days-before-stale: 3
+      days-before-open-pr-sla-breached: 7
+      days-before-closed-pr-sla-breached: 14
+      slack-channel: 'dummy-pr-notifications'
+    secrets:
+      dpq-slack-bot-token: ${{ secrets.DPQ_SLACK_BOT_TOKEN }}
+      github-email-extractor-token: ${{ secrets.GH_EMAIL_EXTRACTOR_TOKEN }}
